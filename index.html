@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BottleVision — AI Phân Loại Đồ Uống</title>
+  <meta name="description" content="BottleVision là web app AI nhận diện và phân loại 9 loại đồ uống đóng chai/lon theo thời gian thực bằng Teachable Machine." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Thanh điều hướng gọn cho điện thoại -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#gioi-thieu" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>BottleVision</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#dung-thu">Dùng thử</a>
+        <a href="#huong-dan">Hướng dẫn</a>
+        <a href="#ai-sai">AI sai khi nào?</a>
+        <a href="#thanh-vien">Nhóm</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PHẦN 1: GIỚI THIỆU -->
+    <section id="gioi-thieu" class="card hero">
+      <div class="badge-row">
+        <span class="pill pill-accent">CSC00004 · Đồ án 2</span>
+        <span class="pill">Phiên bản 1</span>
+      </div>
+      <h1>BottleVision</h1>
+      <p class="subtitle">
+        Web app AI nhận diện <strong>9 loại đồ uống đóng chai/lon</strong> theo thời gian thực ngay trên trình duyệt điện thoại và máy tính.
+      </p>
+      <div class="intro-grid">
+        <div class="intro-box">
+          <h3>AI làm được gì?</h3>
+          <p>
+            Dùng camera hoặc ảnh chụp để phân biệt nhanh 9 loại nước quen thuộc, đồng thời <strong>tự động đổi giao diện theo thương hiệu</strong> và hiển thị thông tin dinh dưỡng (đường, calo) ngay khi nhận diện chắc chắn.
+          </p>
+        </div>
+        <div class="intro-box">
+          <h3>Dành cho ai?</h3>
+          <p>
+            Sinh viên và người tiêu dùng muốn kiểm tra nhanh lượng đường/calo trước khi uống, hoặc ứng dụng minh họa cho hệ thống phân loại đồ uống tại quầy bán hàng và tái chế.
+          </p>
+        </div>
+      </div>
+
+      <div class="classes-wrap">
+        <p class="classes-label">9 loại đồ uống BottleVision nhận diện được:</p>
+        <div class="drink-chips" id="drink-chips">
+          <span class="chip">7Up</span>
+          <span class="chip">C2</span>
+          <span class="chip">Coca-Cola</span>
+          <span class="chip">Dasani</span>
+          <span class="chip">Fanta Cam</span>
+          <span class="chip">Fanta Nho</span>
+          <span class="chip">LaVie</span>
+          <span class="chip">Pepsi</span>
+          <span class="chip">Red Bull</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 2: KHUNG DÙNG THỬ & AI ĐIỀU KHIỂN WEB -->
+    <section id="dung-thu" class="card demo-section">
+      <div class="section-head">
+        <div>
+          <h2>Dùng thử BottleVision</h2>
+          <p class="muted">Bật camera (ưu tiên camera sau trên điện thoại) hoặc tải ảnh chai/lon nước lên để AI nhận diện.</p>
+        </div>
+        <span class="status-pill" id="model-status">Sẵn sàng</span>
+      </div>
+
+      <!-- Chuyển chế độ Camera / Tải ảnh -->
+      <div class="mode-tabs" role="tablist" aria-label="Chế độ nhận diện">
+        <button type="button" class="tab-btn active" id="tab-camera" role="tab" aria-selected="true">
+          Dùng Camera
+        </button>
+        <button type="button" class="tab-btn" id="tab-upload" role="tab" aria-selected="false">
+          Tải ảnh lên
+        </button>
+      </div>
+
+      <!-- Khung điều khiển Camera -->
+      <div id="camera-panel" class="input-panel">
+        <div class="controls-row">
+          <button type="button" class="btn btn-primary" id="start-btn">Bắt đầu Camera</button>
+          <button type="button" class="btn btn-secondary" id="switch-cam-btn" disabled>Đổi Camera</button>
+          <button type="button" class="btn btn-ghost" id="stop-btn" disabled>Dừng</button>
+        </div>
+        <div class="viewport-box" id="camera-box">
+          <video id="webcam-video" autoplay playsinline muted class="hidden"></video>
+          <div class="viewport-placeholder" id="camera-placeholder">
+            <div class="placeholder-icon" aria-hidden="true">📷</div>
+            <p>Bấm <strong>Bắt đầu Camera</strong> và hướng về phía chai/lon nước.</p>
+          </div>
+          <div class="live-badge hidden" id="live-badge">LIVE</div>
+        </div>
+      </div>
+
+      <!-- Khung điều khiển Upload ảnh -->
+      <div id="upload-panel" class="input-panel hidden">
+        <label class="upload-dropzone" for="image-upload">
+          <input type="file" id="image-upload" accept="image/*" />
+          <span class="placeholder-icon" aria-hidden="true">🖼️</span>
+          <span><strong>Chọn ảnh từ máy / điện thoại</strong></span>
+          <span class="muted small">Hỗ trợ JPG, PNG, WEBP</span>
+        </label>
+        <div class="viewport-box hidden" id="upload-preview-box">
+          <img id="upload-preview" alt="Ảnh đồ uống đã tải lên" />
+        </div>
+      </div>
+
+      <!-- Thông báo lỗi (nếu có) -->
+      <div class="alert hidden" id="error-box" role="alert"></div>
+
+      <!-- KẾT QUẢ CHÍNH + TÍNH NĂNG "AI ĐIỀU KHIỂN WEB" -->
+      <div class="result-card" id="result-card">
+        <div class="result-top">
+          <div>
+            <span class="result-label-small">Kết quả nhận diện</span>
+            <h3 id="top-class">Chưa có dữ liệu</h3>
+          </div>
+          <div class="confidence-box">
+            <span id="top-confidence">0%</span>
+          </div>
+        </div>
+        <p class="result-note" id="result-note">
+          Khi độ tin cậy đạt từ <strong>80%</strong> trở lên, giao diện sẽ tự đổi màu theo thương hiệu và hiển thị bảng thông tin dinh dưỡng.
+        </p>
+
+        <!-- Thẻ thông tin đồ uống động (AI điều khiển web) -->
+        <div class="drink-info hidden" id="drink-info">
+          <div class="drink-info-header">
+            <span class="drink-category" id="drink-category">Nước giải khát</span>
+            <button type="button" class="btn btn-sm btn-primary" id="log-drink-btn">+ Ghi vào giỏ đã quét</button>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric-label">Dung tích mẫu</span>
+              <strong id="drink-volume">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Năng lượng</span>
+              <strong id="drink-calories">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Lượng đường</span>
+              <strong id="drink-sugar">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Mức đường</span>
+              <strong id="drink-level">—</strong>
+            </div>
+          </div>
+          <p class="health-tip" id="drink-tip"></p>
+        </div>
+      </div>
+
+      <!-- Giỏ thống kê các chai đã quét trong phiên (tương tác thêm cho khách) -->
+      <div class="session-box" id="session-box">
+        <div class="session-head">
+          <h4>Thống kê phiên quét của bạn</h4>
+          <button type="button" class="btn-link" id="reset-session-btn">Xóa thống kê</button>
+        </div>
+        <div class="session-stats">
+          <div><span>Số chai đã ghi:</span> <strong id="total-count">0</strong></div>
+          <div><span>Tổng năng lượng:</span> <strong id="total-kcal">0 kcal</strong></div>
+          <div><span>Tổng đường ước tính:</span> <strong id="total-sugar">0 g</strong></div>
+        </div>
+        <div class="session-list" id="session-list">
+          <span class="muted small">Chưa ghi nhận chai nào. Hãy nhận diện một chai nước rồi bấm "+ Ghi vào giỏ đã quét".</span>
+        </div>
+      </div>
+
+      <!-- Bảng xác suất tất cả 9 lớp -->
+      <div class="bars-section">
+        <h4>Chi tiết tỉ lệ dự đoán (9 lớp)</h4>
+        <div class="bars-list" id="bars-list">
+          <p class="muted small">Bắt đầu camera hoặc tải ảnh lên để xem tỉ lệ chi tiết của từng loại nước.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 3: HƯỚNG DẪN DÙNG -->
+    <section id="huong-dan" class="card">
+      <h2>Hướng dẫn dùng</h2>
+      <ol class="steps-list">
+        <li>
+          <strong>Chọn chế độ:</strong> Bấm <em>Bắt đầu Camera</em> (khuyên dùng camera sau trên điện thoại) hoặc chuyển sang tab <em>Tải ảnh lên</em>.
+        </li>
+        <li>
+          <strong>Đưa chai/lon đúng góc:</strong> Xoay mặt có <strong>nhãn và logo thương hiệu</strong> hướng thẳng về phía camera, đặt chai nằm gọn giữa khung hình.
+        </li>
+        <li>
+          <strong>Giữ khoảng cách hợp lý:</strong> Đặt vật cách camera khoảng <strong>20 – 35 cm</strong> để thấy rõ toàn bộ nhãn mà không bị cắt chữ.
+        </li>
+        <li>
+          <strong>Mẹo để AI đoán đúng:</strong> Chụp nơi đủ sáng, tránh ánh đèn chiếu ngược hoặc bóng lóa trên vỏ nhựa/lon nhôm, và giữ yên tay khoảng 1–2 giây.
+        </li>
+      </ol>
+    </section>
+
+    <!-- PHẦN 4: MỤC "AI SAI KHI NÀO?" -->
+    <section id="ai-sai" class="card">
+      <h2>AI sai khi nào?</h2>
+      <p class="muted">
+        Qua quá trình tự thử nghiệm với bộ thử (bình thường, điều kiện khác, vật lạ), nhóm ghi nhận một số tình huống dễ làm BottleVision nhận nhầm:
+      </p>
+      <div class="fail-grid">
+        <article class="fail-item">
+          <h3>1. Đưa vật lạ không thuộc 9 loại</h3>
+          <p>
+            Teachable Machine luôn chọn một trong 9 lớp đã học. Vì vậy nhóm đặt ngưỡng <strong>80%</strong> để cảnh báo <em>“Chưa chắc chắn / Vật lạ”</em>; tuy nhiên vật lạ có màu sắc gần giống nhãn nước vẫn có thể bị gán nhầm.
+          </p>
+        </article>
+        <article class="fail-item">
+          <h3>2. Hai loại nước có màu sắc gần giống</h3>
+          <p>
+            Các chai nước suối trong suốt như <strong>LaVie</strong> và <strong>Dasani</strong>, hoặc tông xanh lá của <strong>7Up</strong> và <strong>C2</strong> dễ bị nhầm khi đứng quá xa hoặc camera bị mờ.
+          </p>
+        </article>
+        <article class="fail-item">
+          <h3>3. Che mất nhãn hoặc quay mặt sau</h3>
+          <p>
+            Nếu tay cầm che mất logo chính hoặc xoay mặt bảng thành phần về phía camera, AI thiếu đặc trưng nhận dạng nên độ tin cậy tụt mạnh hoặc nhảy sai lớp.
+          </p>
+        </article>
+        <article class="fail-item">
+          <h3>4. Ngược sáng hoặc phản chiếu ánh đèn</h3>
+          <p>
+            Ánh sáng quá tối, ngược sáng từ cửa sổ, hoặc bề mặt lon/chai bị chói lóa làm sai lệch màu sắc nhãn dẫn đến dự đoán không ổn định.
+          </p>
+        </article>
+      </div>
+      <p class="muted small update-note">
+        * Ghi chú (Buổi 2): Nhóm sẽ tiếp tục cập nhật thêm các ví dụ thực tế từ bảng tự thử 15 lần và góp ý của các nhóm bạn để cải tiến sang Phiên bản 2.
+      </p>
+    </section>
+
+    <!-- PHẦN 5: THÀNH VIÊN NHÓM -->
+    <section id="thanh-vien" class="card">
+      <h2>Thành viên nhóm</h2>
+      <p class="muted">Môn Nhập môn Công nghệ Thông tin (CSC00004) — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM</p>
+      <ul class="members-grid">
+        <li class="member-card">
+          <div class="avatar">K</div>
+          <div>
+            <strong>Phạm Nguyên Khải</strong>
+            <span>Thành viên nhóm</span>
+          </div>
+        </li>
+        <li class="member-card">
+          <div class="avatar">P</div>
+          <div>
+            <strong>Đào Trọng Phú</strong>
+            <span>Thành viên nhóm</span>
+          </div>
+        </li>
+        <li class="member-card">
+          <div class="avatar">H</div>
+          <div>
+            <strong>Đoàn Gia Huy</strong>
+            <span>Thành viên nhóm</span>
+          </div>
+        </li>
+        <li class="member-card">
+          <div class="avatar">T</div>
+          <div>
+            <strong>Đỗ Văn Thức</strong>
+            <span>Thành viên nhóm</span>
+          </div>
+        </li>
+        <li class="member-card">
+          <div class="avatar">B</div>
+          <div>
+            <strong>Nguyễn Gia Bảo</strong>
+            <span>Thành viên nhóm</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>BottleVision</strong> · Đồ án 2 CSC00004 · Xây dựng với Teachable Machine &amp; TensorFlow.js</p>
+      <p class="muted small">Công cụ AI được sử dụng hỗ trợ: Teachable Machine (huấn luyện mô hình), AI trợ lý lập trình (hỗ trợ thiết kế giao diện HTML/CSS/JS).</p>
+    </div>
+  </footer>
+
+  <!-- Canvas ẩn dùng để cắt ảnh vuông 224x224 đưa vào model -->
+  <canvas id="capture-canvas" width="224" height="224" class="hidden"></canvas>
+
+  <!-- Thư viện TensorFlow.js & Teachable Machine -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
