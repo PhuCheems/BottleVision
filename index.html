@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Thông báo nổi khi tự động thêm vào giỏ -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
   <!-- Thanh điều hướng gọn cho điện thoại -->
   <header class="topbar">
     <div class="container topbar-inner">
@@ -17,8 +20,9 @@
       </a>
       <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="#dung-thu">Dùng thử</a>
+        <a href="#gio-hang">Giỏ (<span id="nav-cart-count">0</span>)</a>
         <a href="#huong-dan">Hướng dẫn</a>
-        <a href="#ai-sai">AI sai khi nào?</a>
+        <a href="#ai-sai">AI sai?</a>
         <a href="#thanh-vien">Nhóm</a>
       </nav>
     </div>
@@ -29,23 +33,23 @@
     <section id="gioi-thieu" class="card hero">
       <div class="badge-row">
         <span class="pill pill-accent">CSC00004 · Đồ án 2</span>
-        <span class="pill">Phiên bản 1</span>
+        <span class="pill">Phiên bản 1.1 · Dây chuyền thông minh</span>
       </div>
       <h1>BottleVision</h1>
       <p class="subtitle">
-        Web app AI nhận diện <strong>9 loại đồ uống đóng chai/lon</strong> theo thời gian thực ngay trên trình duyệt điện thoại và máy tính.
+        Web app AI nhận diện <strong>9 loại đồ uống đóng chai/lon</strong> theo thời gian thực ngay trên trình duyệt, tích hợp <strong>bộ lọc chống rung</strong> và <strong>giỏ hàng dây chuyền tự động</strong>.
       </p>
       <div class="intro-grid">
         <div class="intro-box">
           <h3>AI làm được gì?</h3>
           <p>
-            Dùng camera hoặc ảnh chụp để phân biệt nhanh 9 loại nước quen thuộc, đồng thời <strong>tự động đổi giao diện theo thương hiệu</strong> và hiển thị thông tin dinh dưỡng (đường, calo) ngay khi nhận diện chắc chắn.
+            Nhận diện nhanh 9 loại nước qua camera hoặc ảnh chụp, <strong>tự động đổi màu giao diện theo thương hiệu</strong>, hiển thị lượng đường/calo và tự động thêm từng chai vào giỏ theo cơ chế dây chuyền.
           </p>
         </div>
         <div class="intro-box">
           <h3>Dành cho ai?</h3>
           <p>
-            Sinh viên và người tiêu dùng muốn kiểm tra nhanh lượng đường/calo trước khi uống, hoặc ứng dụng minh họa cho hệ thống phân loại đồ uống tại quầy bán hàng và tái chế.
+            Sinh viên và người tiêu dùng muốn kiểm tra nhanh lượng đường/calo của giỏ đồ uống, hoặc minh họa hệ thống phân loại tự động tại quầy thanh toán và điểm tái chế.
           </p>
         </div>
       </div>
@@ -71,7 +75,7 @@
       <div class="section-head">
         <div>
           <h2>Dùng thử BottleVision</h2>
-          <p class="muted">Bật camera (ưu tiên camera sau trên điện thoại) hoặc tải ảnh chai/lon nước lên để AI nhận diện.</p>
+          <p class="muted">Đưa lần lượt từng chai nước vào trước camera để AI nhận diện ổn định và bỏ vào giỏ.</p>
         </div>
         <span class="status-pill" id="model-status">Sẵn sàng</span>
       </div>
@@ -93,6 +97,19 @@
           <button type="button" class="btn btn-secondary" id="switch-cam-btn" disabled>Đổi Camera</button>
           <button type="button" class="btn btn-ghost" id="stop-btn" disabled>Dừng</button>
         </div>
+
+        <!-- Thanh cài đặt Dây chuyền tự động -->
+        <div class="conveyor-settings">
+          <label class="toggle-wrap" for="auto-conveyor-toggle">
+            <input type="checkbox" id="auto-conveyor-toggle" checked />
+            <span><strong>Dây chuyền tự động:</strong> Giữ chai 1,2 giây để tự bỏ vào giỏ</span>
+          </label>
+          <label class="toggle-wrap small-toggle" for="sound-toggle">
+            <input type="checkbox" id="sound-toggle" checked />
+            <span>Âm báo</span>
+          </label>
+        </div>
+
         <div class="viewport-box" id="camera-box">
           <video id="webcam-video" autoplay playsinline muted class="hidden"></video>
           <div class="viewport-placeholder" id="camera-placeholder">
@@ -100,6 +117,13 @@
             <p>Bấm <strong>Bắt đầu Camera</strong> và hướng về phía chai/lon nước.</p>
           </div>
           <div class="live-badge hidden" id="live-badge">LIVE</div>
+          <!-- Nhãn trạng thái dây chuyền đè gọn ở đáy khung camera -->
+          <div class="conveyor-overlay hidden" id="conveyor-overlay">
+            <div class="conveyor-overlay-text" id="conveyor-status-text">Đang chờ chai nước...</div>
+            <div class="conveyor-progress-track">
+              <div class="conveyor-progress-fill" id="conveyor-progress-fill"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -123,7 +147,7 @@
       <div class="result-card" id="result-card">
         <div class="result-top">
           <div>
-            <span class="result-label-small">Kết quả nhận diện</span>
+            <span class="result-label-small">Kết quả ổn định (đã lọc nhiễu)</span>
             <h3 id="top-class">Chưa có dữ liệu</h3>
           </div>
           <div class="confidence-box">
@@ -131,14 +155,23 @@
           </div>
         </div>
         <p class="result-note" id="result-note">
-          Khi độ tin cậy đạt từ <strong>80%</strong> trở lên, giao diện sẽ tự đổi màu theo thương hiệu và hiển thị bảng thông tin dinh dưỡng.
+          AI dùng trung bình 8 khung hình để chống rung. Khi đạt <strong>≥ 80%</strong>, giao diện sẽ đổi màu theo thương hiệu và kích hoạt dây chuyền bỏ vào giỏ.
         </p>
+
+        <!-- Hàng nút hành động luôn dễ bấm, không bị ẩn đột ngột khi rung tay -->
+        <div class="result-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="add-to-cart-btn" disabled>
+            + Thêm vào giỏ
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="scan-next-btn">
+            Quét chai tiếp theo ngay
+          </button>
+        </div>
 
         <!-- Thẻ thông tin đồ uống động (AI điều khiển web) -->
         <div class="drink-info hidden" id="drink-info">
           <div class="drink-info-header">
             <span class="drink-category" id="drink-category">Nước giải khát</span>
-            <button type="button" class="btn btn-sm btn-primary" id="log-drink-btn">+ Ghi vào giỏ đã quét</button>
           </div>
           <div class="metrics-grid">
             <div class="metric">
@@ -162,25 +195,51 @@
         </div>
       </div>
 
-      <!-- Giỏ thống kê các chai đã quét trong phiên (tương tác thêm cho khách) -->
-      <div class="session-box" id="session-box">
-        <div class="session-head">
-          <h4>Thống kê phiên quét của bạn</h4>
-          <button type="button" class="btn-link" id="reset-session-btn">Xóa thống kê</button>
+      <!-- GIỎ HÀNG & LỊCH SỬ DÂY CHUYỀN -->
+      <div class="cart-box" id="gio-hang">
+        <div class="cart-head">
+          <div>
+            <h4>Giỏ đồ uống &amp; Dây chuyền đã quét</h4>
+            <span class="muted small">Lưu tự động trong trình duyệt — xem lại được tất cả chai đã quét</span>
+          </div>
+          <button type="button" class="btn-link danger-link" id="reset-session-btn">Xóa toàn bộ giỏ</button>
         </div>
-        <div class="session-stats">
-          <div><span>Số chai đã ghi:</span> <strong id="total-count">0</strong></div>
-          <div><span>Tổng năng lượng:</span> <strong id="total-kcal">0 kcal</strong></div>
-          <div><span>Tổng đường ước tính:</span> <strong id="total-sugar">0 g</strong></div>
+
+        <div class="cart-summary-grid">
+          <div class="summary-pill">
+            <span>Tổng số chai</span>
+            <strong id="total-count">0</strong>
+          </div>
+          <div class="summary-pill">
+            <span>Tổng năng lượng</span>
+            <strong id="total-kcal">0 kcal</strong>
+          </div>
+          <div class="summary-pill">
+            <span>Tổng lượng đường</span>
+            <strong id="total-sugar">0 g</strong>
+          </div>
         </div>
-        <div class="session-list" id="session-list">
-          <span class="muted small">Chưa ghi nhận chai nào. Hãy nhận diện một chai nước rồi bấm "+ Ghi vào giỏ đã quét".</span>
+
+        <!-- Tab chuyển giữa Tổng hợp giỏ và Lịch sử từng chai -->
+        <div class="cart-subtabs">
+          <button type="button" class="subtab-btn active" id="cart-tab-summary">Trong giỏ (<span id="cart-unique-count">0</span>)</button>
+          <button type="button" class="subtab-btn" id="cart-tab-history">Lịch sử dây chuyền (<span id="cart-history-count">0</span>)</button>
+        </div>
+
+        <!-- Danh sách tổng hợp từng loại trong giỏ (có nút +/-/xóa) -->
+        <div id="cart-summary-view" class="cart-items-list">
+          <p class="muted small empty-msg">Giỏ đang trống. Hãy đưa chai nước trước camera (giữ 1,2 giây) hoặc bấm "+ Thêm vào giỏ".</p>
+        </div>
+
+        <!-- Lịch sử chi tiết theo thứ tự từng chai đã quét -->
+        <div id="cart-history-view" class="history-list hidden">
+          <p class="muted small empty-msg">Chưa có lịch sử quét nào.</p>
         </div>
       </div>
 
       <!-- Bảng xác suất tất cả 9 lớp -->
       <div class="bars-section">
-        <h4>Chi tiết tỉ lệ dự đoán (9 lớp)</h4>
+        <h4>Chi tiết tỉ lệ dự đoán (9 lớp — đã làm mượt)</h4>
         <div class="bars-list" id="bars-list">
           <p class="muted small">Bắt đầu camera hoặc tải ảnh lên để xem tỉ lệ chi tiết của từng loại nước.</p>
         </div>
@@ -192,16 +251,16 @@
       <h2>Hướng dẫn dùng</h2>
       <ol class="steps-list">
         <li>
-          <strong>Chọn chế độ:</strong> Bấm <em>Bắt đầu Camera</em> (khuyên dùng camera sau trên điện thoại) hoặc chuyển sang tab <em>Tải ảnh lên</em>.
+          <strong>Chọn chế độ:</strong> Bấm <em>Bắt đầu Camera</em> (ưu tiên camera sau trên điện thoại) hoặc chọn tab <em>Tải ảnh lên</em>.
         </li>
         <li>
-          <strong>Đưa chai/lon đúng góc:</strong> Xoay mặt có <strong>nhãn và logo thương hiệu</strong> hướng thẳng về phía camera, đặt chai nằm gọn giữa khung hình.
+          <strong>Quét theo dây chuyền:</strong> Đưa chai nước thứ nhất vào giữa khung hình (cách <strong>20 – 35 cm</strong>, hướng nhãn về phía camera) và giữ yên khoảng <strong>1,2 giây</strong> — hệ thống sẽ tự bỏ vào giỏ và báo âm thanh.
         </li>
         <li>
-          <strong>Giữ khoảng cách hợp lý:</strong> Đặt vật cách camera khoảng <strong>20 – 35 cm</strong> để thấy rõ toàn bộ nhãn mà không bị cắt chữ.
+          <strong>Chuyển sang chai tiếp theo:</strong> Nhấc chai cũ ra khỏi khung hình (hoặc đưa trực tiếp một loại nước khác vào) để dây chuyền tự động sẵn sàng quét chai tiếp theo. Nếu muốn quét 2 chai giống hệt nhau liên tiếp, bấm <em>Quét chai tiếp theo ngay</em>.
         </li>
         <li>
-          <strong>Mẹo để AI đoán đúng:</strong> Chụp nơi đủ sáng, tránh ánh đèn chiếu ngược hoặc bóng lóa trên vỏ nhựa/lon nhôm, và giữ yên tay khoảng 1–2 giây.
+          <strong>Xem lại giỏ:</strong> Kiểm tra danh sách tất cả các chai đã quét, tăng/giảm số lượng hoặc xem lại thứ tự từng chai trong mục <em>Giỏ đồ uống &amp; Dây chuyền</em>.
         </li>
       </ol>
     </section>
@@ -216,7 +275,7 @@
         <article class="fail-item">
           <h3>1. Đưa vật lạ không thuộc 9 loại</h3>
           <p>
-            Teachable Machine luôn chọn một trong 9 lớp đã học. Vì vậy nhóm đặt ngưỡng <strong>80%</strong> để cảnh báo <em>“Chưa chắc chắn / Vật lạ”</em>; tuy nhiên vật lạ có màu sắc gần giống nhãn nước vẫn có thể bị gán nhầm.
+            Teachable Machine luôn chọn một trong 9 lớp đã học. Nhóm đã đặt ngưỡng <strong>80%</strong> kèm bộ lọc trung bình 8 khung hình để cảnh báo <em>“Chưa chắc chắn / Vật lạ”</em>, nhưng vật lạ có màu sắc tương đồng nhãn nước vẫn có thể bị nhận nhầm.
           </p>
         </article>
         <article class="fail-item">
@@ -290,7 +349,7 @@
   <footer class="footer">
     <div class="container">
       <p><strong>BottleVision</strong> · Đồ án 2 CSC00004 · Xây dựng với Teachable Machine &amp; TensorFlow.js</p>
-      <p class="muted small">Công cụ AI được sử dụng hỗ trợ: Teachable Machine (huấn luyện mô hình), AI trợ lý lập trình (hỗ trợ thiết kế giao diện HTML/CSS/JS).</p>
+      <p class="muted small">Công cụ AI được sử dụng hỗ trợ: Teachable Machine (huấn luyện mô hình), AI trợ lý lập trình (hỗ trợ thiết kế giao diện HTML/CSS/JS và bộ lọc chống rung).</p>
     </div>
   </footer>
 
