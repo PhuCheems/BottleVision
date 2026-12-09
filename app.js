@@ -1,5 +1,5 @@
 // ===== CẤU HÌNH MÔ HÌNH TEACHABLE MACHINE =====
-const MODEL_BASE_URL = "https://teachablemachine.withgoogle.com/models/rnbW1I28C/";
+const MODEL_BASE_URL = "./model_v2/";
 
 // Cấu hình bộ lọc chống rung & dây chuyền
 const SMOOTH_WINDOW = 8;        // Trung bình 8 khung hình gần nhất để chống rung
@@ -63,6 +63,19 @@ const DRINK_DATA = {
     border: "#a5f3fc",
     bg: "#ecfeff",
     tip: "Lựa chọn lành mạnh nhất! 0 kcal, 0g đường — vỏ chai thiết kế dễ xoắn gọn để tái chế nhựa."
+  },
+  "fanta": {
+    displayName: "Fanta",
+    category: "Nước ngọt có gas hương trái cây",
+    volume: "330 ml",
+    calories: 150,
+    sugar: 37,
+    level: "Cao",
+    accent: "#ea580c",
+    soft: "#fff7ed",
+    border: "#fed7aa",
+    bg: "#fff7ed",
+    tip: "Nước ngọt có gas vị trái cây (Cam/Nho) với lượng đường khá cao — nên uống lạnh vừa phải và hạn chế uống thay nước lọc."
   },
   "fanta cam": {
     displayName: "Fanta Cam",
