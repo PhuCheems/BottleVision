@@ -984,4 +984,8 @@ p {
   .members-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .sigmabox{
+     color: blue;
+     display: flex;
+  }
 }
