@@ -23,7 +23,7 @@ const DRINK_DATA = {
     soft: "#ecfdf5",
     border: "#a7f3d0",
     bg: "#f0fdf4",
-    tip: "Không chứa caffeine, vị chanh thanh mát nhưng vẫn có lượng đường khá cao — nên uống điều độ."
+    tip: "Không chứa caffeine, vị chanh thanh mát nhưng vẫn có lượng đường khá cao — nên uống điều độ." // wait điều độ???
   },
   "c2": {
     displayName: "Trà xanh C2",
