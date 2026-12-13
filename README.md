@@ -6,8 +6,8 @@
 - **Website dùng thử:** https://phucheems.github.io/BottleVision/
 
 ## Giới thiệu
-**BottleVision** là web app viết bằng HTML, CSS và JavaScript thuần, tích hợp mô hình AI huấn luyện trên **Teachable Machine** để nhận diện và phân loại **9 loại đồ uống đóng chai/lon** phổ biến:
-- `7Up`, `C2`, `Coca-Cola`, `Dasani`, `Fanta Cam`, `Fanta Nho`, `LaVie`, `Pepsi`, `Red Bull`.
+**BottleVision** là web app viết bằng HTML, CSS và JavaScript thuần, tích hợp mô hình AI **Phiên bản 2** huấn luyện trên **Teachable Machine** để nhận diện và phân loại **8 loại đồ uống đóng chai/lon** phổ biến:
+- `7Up`, `C2`, `Coca-Cola`, `Dasani`, `Fanta`, `LaVie`, `Pepsi`, `Red Bull`.
 
 ## Tính năng chính
 - **Nhận diện qua Camera theo thời gian thực:** Hỗ trợ chuyển đổi Camera trước/sau trên điện thoại.

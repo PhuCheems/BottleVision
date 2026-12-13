@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BottleVision — AI Phân Loại Đồ Uống</title>
-  <meta name="description" content="BottleVision là web app AI nhận diện và phân loại 9 loại đồ uống đóng chai/lon theo thời gian thực bằng Teachable Machine." />
+  <meta name="description" content="BottleVision là web app AI nhận diện và phân loại 8 loại đồ uống đóng chai/lon theo thời gian thực bằng Teachable Machine." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -33,17 +33,17 @@
     <section id="gioi-thieu" class="card hero">
       <div class="badge-row">
         <span class="pill pill-accent">CSC00004 · Đồ án 2</span>
-        <span class="pill">Phiên bản 1.1 · Dây chuyền thông minh</span>
+        <span class="pill">Phiên bản 2 · Mô hình cải tiến</span>
       </div>
       <h1>BottleVision</h1>
       <p class="subtitle">
-        Web app AI nhận diện <strong>9 loại đồ uống đóng chai/lon</strong> theo thời gian thực ngay trên trình duyệt, tích hợp <strong>bộ lọc chống rung</strong> và <strong>giỏ hàng dây chuyền tự động</strong>.
+        Web app AI nhận diện <strong>8 loại đồ uống đóng chai/lon</strong> theo thời gian thực ngay trên trình duyệt, tích hợp <strong>bộ lọc chống rung</strong> và <strong>giỏ hàng dây chuyền tự động</strong>.
       </p>
       <div class="intro-grid">
         <div class="intro-box">
           <h3>AI làm được gì?</h3>
           <p>
-            Nhận diện nhanh 9 loại nước qua camera hoặc ảnh chụp, <strong>tự động đổi màu giao diện theo thương hiệu</strong>, hiển thị lượng đường/calo và tự động thêm từng chai vào giỏ theo cơ chế dây chuyền.
+            Nhận diện nhanh 8 loại nước qua camera hoặc ảnh chụp, <strong>tự động đổi màu giao diện theo thương hiệu</strong>, hiển thị lượng đường/calo và tự động thêm từng chai vào giỏ theo cơ chế dây chuyền.
           </p>
         </div>
         <div class="intro-box">
@@ -55,14 +55,13 @@
       </div>
 
       <div class="classes-wrap">
-        <p class="classes-label">9 loại đồ uống BottleVision nhận diện được:</p>
+        <p class="classes-label">8 loại đồ uống BottleVision (V2) nhận diện được:</p>
         <div class="drink-chips" id="drink-chips">
           <span class="chip">7Up</span>
           <span class="chip">C2</span>
           <span class="chip">Coca-Cola</span>
           <span class="chip">Dasani</span>
-          <span class="chip">Fanta Cam</span>
-          <span class="chip">Fanta Nho</span>
+          <span class="chip">Fanta</span>
           <span class="chip">LaVie</span>
           <span class="chip">Pepsi</span>
           <span class="chip">Red Bull</span>
@@ -237,9 +236,9 @@
         </div>
       </div>
 
-      <!-- Bảng xác suất tất cả 9 lớp -->
+      <!-- Bảng xác suất tất cả 8 lớp -->
       <div class="bars-section">
-        <h4>Chi tiết tỉ lệ dự đoán (9 lớp — đã làm mượt)</h4>
+        <h4>Chi tiết tỉ lệ dự đoán (8 lớp — đã làm mượt)</h4>
         <div class="bars-list" id="bars-list">
           <p class="muted small">Bắt đầu camera hoặc tải ảnh lên để xem tỉ lệ chi tiết của từng loại nước.</p>
         </div>
@@ -273,9 +272,9 @@
       </p>
       <div class="fail-grid">
         <article class="fail-item">
-          <h3>1. Đưa vật lạ không thuộc 9 loại</h3>
+          <h3>1. Đưa vật lạ không thuộc 8 loại</h3>
           <p>
-            Teachable Machine luôn chọn một trong 9 lớp đã học. Nhóm đã đặt ngưỡng <strong>80%</strong> kèm bộ lọc trung bình 8 khung hình để cảnh báo <em>“Chưa chắc chắn / Vật lạ”</em>, nhưng vật lạ có màu sắc tương đồng nhãn nước vẫn có thể bị nhận nhầm.
+            Teachable Machine luôn chọn một trong 8 lớp đã học. Nhóm đã đặt ngưỡng <strong>80%</strong> kèm bộ lọc trung bình 8 khung hình để cảnh báo <em>“Chưa chắc chắn / Vật lạ”</em>, nhưng vật lạ có màu sắc tương đồng nhãn nước vẫn có thể bị nhận nhầm.
           </p>
         </article>
         <article class="fail-item">
@@ -298,7 +297,7 @@
         </article>
       </div>
       <p class="muted small update-note">
-        * Ghi chú (Buổi 2): Nhóm sẽ tiếp tục cập nhật thêm các ví dụ thực tế từ bảng tự thử 15 lần và góp ý của các nhóm bạn để cải tiến sang Phiên bản 2.
+        * Ghi chú (Phiên bản 2): Nhóm đã huấn luyện lại mô hình V2 (gộp Fanta Cam &amp; Fanta Nho thành 1 lớp Fanta chung) để tăng độ chính xác và giảm nhầm lẫn.
       </p>
     </section>
 
